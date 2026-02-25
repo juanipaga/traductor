@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Traductor Secreto</title>
+<style>
+body{
+    background:#0f1117;
+    color:white;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding:40px;
+}
+textarea{
+    width:80%;
+    height:100px;
+    margin:10px;
+    background:#1c1f26;
+    color:white;
+    border:1px solid #444;
+    padding:10px;
+}
+button{
+    padding:10px 20px;
+    margin:10px;
+    background:#3a86ff;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+.hidden{
+    display:none;
+}
+.secret-box{
+    margin-top:40px;
+    padding:20px;
+    border:1px solid #555;
+}
+input{
+    padding:8px;
+    margin:5px;
+}
+</style>
+</head>
+<body>
+
+<h1>Traductor Oficial</h1>
+
+<textarea id="input" placeholder="Escribí tu mensaje..."></textarea><br>
+<button onclick="encode()">Codificar</button>
+<button onclick="decode()">Decodificar</button>
+
+<textarea id="output" placeholder="Resultado..."></textarea>
+
+<!-- Zona secreta oculta -->
+<div id="secretBox" class="secret-box hidden">
+
+    <!-- Campos de respuestas -->
+    <div id="answersSection">
+        <input type="text" id="q1" placeholder="Respuesta 1"><br>
+        <input type="text" id="q2" placeholder="Respuesta 2"><br>
+        <input type="text" id="q3" placeholder="Respuesta 3"><br>
+        <button onclick="checkPuzzle()">Enviar respuestas</button>
+    </div>
+
+    <!-- Contraseña (aparece después de respuestas correctas) -->
+    <div id="passwordSection" class="hidden">
+        <input type="password" id="password" placeholder="Contraseña">
+        <button onclick="checkPassword()">Entrar</button>
+    </div>
+
+    <!-- Reglas del idioma (aparece después de contraseña correcta) -->
+    <div id="rulesSection" class="hidden">
+        <textarea id="rulesOutput" style="width:100%;height:500px;"></textarea>
+    </div>
+
+</div>
+
+<script>
+const groups = {
+    "I": ["A","B"],
+    "2": ["C","D","E"],
+    "3": ["F","G","H","I"],
+    "4": ["J","K"],
+    "V": ["L","M","N"],
+    "6": ["O","P"],
+    "7": ["Q","R","S","T"],
+    "8": ["U","V"],
+    "9": ["W","X","Y","Z"]
+};
+
+// Registro de pasos secretos
+let stepCounter = 0;
+
+// Codifica una letra a tu idioma
+function encodeLetter(letter){
+    letter = letter.toUpperCase();
+    for(let key in groups){
+        let index = groups[key].indexOf(letter);
+        if(index !== -1){
+            return key + (index+1);
+        }
+    }
+    return "";
+}
+
+// Decodifica un código a letra
+function decodeCode(code){
+    let group = code.slice(0,-1);
+    let pos = parseInt(code.slice(-1)) -1;
+    if(groups[group]){
+        return groups[group][pos] || "";
+    }
+    return "";
+}
+
+// Codifica texto a tu idioma (para verificación)
+function encodeSecret(text){
+    let result=[];
+    let reversed = text.split("").reverse();
+    reversed.forEach(char=>{
+        if(/[a-zA-Z]/.test(char)){
+            result.push(encodeLetter(char));
+        }
+    });
+    return result.join(" ");
+}
+
+// Traductor normal: codifica texto
+function encode(){
+    let text = document.getElementById("input").value;
+    let words = text.split(" ");
+    let result = [];
+
+    words.forEach(word=>{
+        let reversed = word.split("").reverse();
+        reversed.forEach(char=>{
+            if(/[a-zA-Z]/.test(char)){
+                result.push(encodeLetter(char));
+            }
+            else if(char===" ") result.push("P0");
+            else if(char===".") result.push("P1");
+            else if(char===",") result.push("P2");
+            else if(char==="!") result.push("P3");
+            else if(char==="?") result.push("P4");
+            else if(/[0-9]/.test(char)){
+                result.push(char+"n");
+            }
+        });
+        result.push("P0");
+    });
+
+    document.getElementById("output").value = result.join(" ");
+
+    checkSecretSteps(text.toUpperCase());
+}
+
+// Traductor normal: decodifica texto
+function decode(){
+    let text = document.getElementById("input").value.trim();
+    let codes = text.split(" ");
+    let result = "";
+    let currentWord = [];
+
+    codes.forEach(code=>{
+        if(code==="P0"){
+            result += currentWord.reverse().join("") + " ";
+            currentWord=[];
+        }
+        else if(code==="P1") result+=".";
+        else if(code==="P2") result+=",";
+        else if(code==="P3") result+="!";
+        else if(code==="P4") result+="?";
+        else if(code.endsWith("n")){
+            result+=code.replace("n","");
+        }
+        else{
+            currentWord.push(decodeCode(code));
+        }
+    });
+
+    result += currentWord.reverse().join("");
+    document.getElementById("output").value = result.trim();
+}
+
+// Registro de pasos secretos
+function checkSecretSteps(inputText){
+    const secrets = ["#PROUDCATOWNER","#IHATERAPPERS","#IEATPUSSY"];
+
+    if(inputText === secrets[stepCounter]){
+        stepCounter++;
+    } else if(inputText !== secrets[stepCounter] && inputText !== ""){
+        stepCounter = 0;
+    }
+
+    if(stepCounter === 3){
+        document.getElementById("secretBox").classList.remove("hidden");
+    }
+}
+
+// Revisa respuestas
+function checkPuzzle(){
+    const ans1 = "33 23 73 33 I1 41 P0 23 V3 93 I1 91 22 P0 61 22 72 I1 21 34 72 P0 93 61 72 31 V3 61";
+    const ans2 = "22 I1 72 I1 41 P0 93 V3 61 33 74 V3 I1 P0 73 V3 34 32 32 34 33";
+    const ans3 = "V1 P0 74 23 34 V1 91 I1 V1";
+
+    if(
+        document.getElementById("q1").value.trim() === ans1 &&
+        document.getElementById("q2").value.trim() === ans2 &&
+        document.getElementById("q3").value.trim() === ans3
+    ){
+        // Oculta respuestas y muestra contraseña
+        document.getElementById("answersSection").classList.add("hidden");
+        document.getElementById("passwordSection").classList.remove("hidden");
+    } else {
+        alert("Alguna respuesta es incorrecta.");
+    }
+}
+
+// Revisa contraseña
+function checkPassword(){
+    if(document.getElementById("password").value==="18/06/18"){
+        // Oculta contraseña y muestra reglas
+        document.getElementById("passwordSection").classList.add("hidden");
+        document.getElementById("rulesSection").classList.remove("hidden");
+
+        const rulesText = `Reglas básicas:
+
+Cada letra se codifica usando un grupo y una posición dentro del grupo. Por ejemplo, I1 = A, V1 = L.
+
+Cada palabra se invierte letra por letra al codificar.
+
+Los espacios y signos de puntuación tienen códigos especiales:
+
+Espacio → P0
+
+Punto → P1
+
+Coma → P2
+
+Signo de exclamación → P3
+
+Signo de interrogación → P4
+
+Los números se escriben agregando una n al final del número. Por ejemplo, 2 → 2n.
+
+Lista de grupos y letras:
+| Grupo | Letras |
+|-------|--------------|
+| I | A, B |
+| 2 | C, D, E |
+| 3 | F, G, H, I |
+| 4 | J, K |
+| V | L, M, N |
+| 6 | O, P |
+| 7 | Q, R, S, T |
+| 8 | U, V |
+| 9 | W, X, Y, Z |
+
+Ejemplo de codificación:
+Mensaje: Hola, Mati 2026!
+
+Se invierten las letras de cada palabra: aloH , itaM 2026 !
+
+Se codifica cada letra, símbolo y número según las reglas.
+
+Resultado: [códigos de “aloH”] P2 P0 [códigos de “itaM”] P0 2n 0n 2n 6n P3`;
+
+        document.getElementById("rulesOutput").value = rulesText;
+    } else {
+        alert("Contraseña incorrecta.");
+    }
+}
+</script>
+
+</body>
+</html>
